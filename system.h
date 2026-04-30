@@ -14,8 +14,6 @@
 //    - Operator Overload  (==, <<, +)
 //    - File Handling      (CSV read/write)
 //    - Static Members     (Registration checks)
-//    - Dynamic Memory     (new / delete for User* pointers)
-//    - Exception Handling (custom exception hierarchy)
 // ============================================================
 
 #include <iostream>
@@ -26,52 +24,8 @@
 #include <algorithm>
 #include <iomanip>
 #include <ctime>
-#include <stdexcept>
 
 using namespace std;
-
-// ============================================================
-//  CUSTOM EXCEPTION CLASSES
-// ============================================================
-class RegistrationException : public exception {
-private:
-    string msg;
-public:
-    RegistrationException(const string& m) : msg(m) {}
-    const char* what() const throw() { return msg.c_str(); }
-};
-
-class PrerequisiteException : public RegistrationException {
-public:
-    PrerequisiteException(const string& m)
-        : RegistrationException("Prerequisite Error: " + m) {}
-};
-
-class CreditLimitException : public RegistrationException {
-public:
-    CreditLimitException(const string& m)
-        : RegistrationException("Credit Limit Error: " + m) {}
-};
-
-class TimetableClashException : public RegistrationException {
-public:
-    TimetableClashException(const string& m)
-        : RegistrationException("Timetable Clash: " + m) {}
-};
-
-class FeeException : public RegistrationException {
-public:
-    FeeException(const string& m)
-        : RegistrationException("Fee Error: " + m) {}
-};
-
-class FileException : public exception {
-private:
-    string msg;
-public:
-    FileException(const string& m) : msg(m) {}
-    const char* what() const throw() { return msg.c_str(); }
-};
 
 // ============================================================
 //  FORWARD DECLARATIONS
@@ -234,6 +188,7 @@ public:
 // ============================================================
 class Timetable {
 private:
+    // parallel arrays: slot i belongs to courseID[i]
     vector<string>   courseIDs;
     vector<TimeSlot> slots;
 
@@ -245,7 +200,7 @@ public:
     void removeCourse(const string& courseID);
     void display() const;
 
-    // Operator overloading
+    // Operator + merges two timetables (operator overloading)
     Timetable operator+(const Timetable& other) const;
 };
 
@@ -377,11 +332,11 @@ public:
 };
 
 // ============================================================
-//  CLASS: Registration  (static methods — throws exceptions)
+//  CLASS: Registration  (static methods only — no instances)
 // ============================================================
 class Registration {
 public:
-    // Throws RegistrationException (or subclass) on failure
+    // Returns true on success, prints reason on failure
     static bool enrollStudent(Student& s, Course& c,
                               const vector<Course>& allCourses);
     static bool dropCourse(Student& s, Course& c);
@@ -391,13 +346,13 @@ public:
     static bool validateRollNumber(const string& rn);
 
 private:
-    static void checkFee(const Student& s);
-    static void checkAlreadyEnrolled(const Student& s, const string& cid);
-    static void checkCapacity(const Course& c);
-    static void checkPrerequisites(const Student& s, const Course& c);
-    static void checkCreditLimit(const Student& s, const Course& c,
-                                 const vector<Course>& allCourses);
-    static void checkClash(Student& s, const Course& c);
+    static bool checkFee(const Student& s);
+    static bool checkAlreadyEnrolled(const Student& s, const string& cid);
+    static bool checkCapacity(const Course& c);
+    static bool checkPrerequisites(const Student& s, const Course& c);
+    static bool checkCreditLimit(const Student& s, const Course& c,
+                                     const vector<Course>& allCourses);
+    static bool checkClash(Student& s, const Course& c);
 };
 
 // ============================================================
@@ -462,7 +417,6 @@ namespace Utils {
 
 // ============================================================
 //  CLASS: UniversitySystem  (main controller)
-//  Uses dynamic memory (new/delete) for currentUser pointer
 // ============================================================
 class UniversitySystem {
 private:
@@ -471,10 +425,11 @@ private:
     vector<Admin>      admins;
     vector<Course>     courses;
 
-    User* currentUser;   // dynamically allocated with new, freed with delete
+    User* currentUser;
     bool  running;
     string semester;
 
+    // Internal helpers
     void loadAll();
     void saveAll();
     void seedData();
@@ -486,20 +441,24 @@ private:
 
     User* tryLogin(int role, const string& id, const string& pw);
 
+    // Menus
     void studentMenu(Student* s);
     void instructorMenu(Instructor* ins);
     void adminMenu(Admin* a);
 
+    // Student actions
     void doEnroll(Student* s);
     void doDrop(Student* s);
     void doViewSchedule(Student* s);
     void doViewTranscript(Student* s);
     void doChangePw(User* u);
 
+    // Instructor actions
     void doViewMyCourses(Instructor* ins);
     void doViewRoster(Instructor* ins);
     void doGradeStudents(Instructor* ins);
 
+    // Admin actions
     void doAddCourse();
     void doRemoveCourse();
     void doViewAllCourses();

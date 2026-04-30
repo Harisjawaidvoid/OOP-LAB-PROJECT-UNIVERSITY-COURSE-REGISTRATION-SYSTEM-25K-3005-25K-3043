@@ -1,5 +1,5 @@
 // ============================================================
-//  core.cpp TimeSlot, GradeRecord, User, Course, Timetable
+//  core.cpp  —  TimeSlot, GradeRecord, User, Course, Timetable
 // ============================================================
 #include "system.h"
 

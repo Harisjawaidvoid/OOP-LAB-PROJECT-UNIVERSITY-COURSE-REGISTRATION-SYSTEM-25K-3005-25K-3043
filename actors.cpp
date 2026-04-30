@@ -1,5 +1,5 @@
 // ============================================================
-//  actors.cpp Student, Instructor, Admin
+//  actors.cpp  —  Student, Instructor, Admin
 // ============================================================
 #include "system.h"
 

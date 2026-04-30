@@ -1,13 +1,18 @@
 // ============================================================
 //  main.cpp
-//  University Course Registration System
+//  FAST NUCES — University Course Registration System
 //  OOP Lab Project | 2nd Semester | Spring 2025
+//
+//  Compile (Linux / Mac):
+//    g++ -std=c++11 -Wall -o crs main.cpp core.cpp actors.cpp \
+//        services.cpp university.cpp
 //
 //  Compile (Windows / MinGW):
 //    g++ -std=c++11 -Wall -o crs.exe main.cpp core.cpp actors.cpp ^
 //        services.cpp university.cpp
 //
 //  Run:
+//    ./crs          (Linux/Mac)
 //    crs.exe        (Windows)
 //
 //  Sample Login Credentials:

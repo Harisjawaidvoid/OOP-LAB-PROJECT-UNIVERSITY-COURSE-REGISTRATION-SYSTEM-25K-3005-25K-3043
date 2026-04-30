@@ -1,5 +1,5 @@
 // ============================================================
-//  university.cpp UniversitySystem controller
+//  university.cpp  —  UniversitySystem controller
 // ============================================================
 #include "system.h"
 
@@ -12,30 +12,22 @@ UniversitySystem::UniversitySystem()
 
 UniversitySystem::~UniversitySystem() {
     saveAll();
-    delete currentUser;  // free dynamic memory
-    currentUser = nullptr;
 }
 
 // ============================================================
 //  Data helpers
 // ============================================================
 void UniversitySystem::loadAll() {
-    try {
-        bool ok = FileManager::loadStudents(students)
-               && FileManager::loadInstructors(instructors)
-               && FileManager::loadAdmins(admins)
-               && FileManager::loadCourses(courses);
-        if (ok) {
-            FileManager::loadEnrollments(students, courses);
-            FileManager::loadGrades(students);
-            cout << "  Data loaded from files.\n";
-        } else {
-            cout << "  No saved data found. Initialising fresh database...\n";
-            seedData();
-        }
-    } catch (const FileException& e) {
-        cout << "  [!] File error: " << e.what() << "\n";
-        cout << "  Starting fresh...\n";
+    bool ok = FileManager::loadStudents(students)
+           && FileManager::loadInstructors(instructors)
+           && FileManager::loadAdmins(admins)
+           && FileManager::loadCourses(courses);
+    if (ok) {
+        FileManager::loadEnrollments(students, courses);
+        FileManager::loadGrades(students);
+        cout << "  Data loaded from files.\n";
+    } else {
+        cout << "  No saved data found. Initialising fresh database...\n";
         seedData();
     }
 }
@@ -383,25 +375,15 @@ void UniversitySystem::seedData() {
 // ============================================================
 User* UniversitySystem::tryLogin(int role, const string& id,
                                   const string& pw) {
-    // Dynamic memory allocation (new) — freed with delete after logout
     if (role == 1) {
         Student* s = findStudent(id);
-        if (s && s->authenticate(pw)) {
-            Student* dynUser = new Student(*s);  // allocate on heap
-            return dynUser;
-        }
+        if (s && s->authenticate(pw)) return s;
     } else if (role == 2) {
         Instructor* i = findInstructor(id);
-        if (i && i->authenticate(pw)) {
-            Instructor* dynUser = new Instructor(*i);  // allocate on heap
-            return dynUser;
-        }
+        if (i && i->authenticate(pw)) return i;
     } else if (role == 3) {
         Admin* a = findAdmin(id);
-        if (a && a->authenticate(pw)) {
-            Admin* dynUser = new Admin(*a);  // allocate on heap
-            return dynUser;
-        }
+        if (a && a->authenticate(pw)) return a;
     }
     return nullptr;
 }
@@ -452,7 +434,6 @@ void UniversitySystem::run() {
         else if (choice == 2) instructorMenu(dynamic_cast<Instructor*>(currentUser));
         else adminMenu(dynamic_cast<Admin*>(currentUser));
 
-        delete currentUser;   // free heap memory (dynamic memory management)
         currentUser = nullptr;
     }
 
@@ -490,20 +471,8 @@ void UniversitySystem::doEnroll(Student* s) {
     if (cid == "0") return;
     Course* c = findCourse(cid);
     if (!c) { cout << "  [!] Course not found.\n"; return; }
-    try {
-        if (Registration::enrollStudent(*s, *c, courses))
-            saveAll();
-    } catch (const PrerequisiteException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    } catch (const CreditLimitException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    } catch (const TimetableClashException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    } catch (const FeeException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    } catch (const RegistrationException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    }
+    if (Registration::enrollStudent(*s, *c, courses))
+        saveAll();
 }
 
 void UniversitySystem::doDrop(Student* s) {
@@ -512,12 +481,8 @@ void UniversitySystem::doDrop(Student* s) {
     if (cid == "0") return;
     Course* c = findCourse(cid);
     if (!c) { cout << "  [!] Course not found.\n"; return; }
-    try {
-        if (Registration::dropCourse(*s, *c))
-            saveAll();
-    } catch (const RegistrationException& e) {
-        cout << "\n  [!] " << e.what() << "\n";
-    }
+    if (Registration::dropCourse(*s, *c))
+        saveAll();
 }
 
 void UniversitySystem::doViewSchedule(Student* s) {
